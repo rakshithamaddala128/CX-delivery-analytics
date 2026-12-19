@@ -1,0 +1,162 @@
+"""Phase 3: how much does late delivery hurt review scores?
+
+Reads the impact views from sql/03_kpis.sql (section 4), runs a Mann-Whitney U
+test with effect size, saves tables, a report and two charts.
+
+Outputs
+- data/processed/impact_*.csv
+- reports/late_impact.md
+- reports/figures/03_score_distribution.png, 03_score_by_days_late.png
+
+Run:  .venv\\Scripts\\python src\\04_late_impact.py
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")  # draw to files, no window
+import matplotlib.pyplot as plt  # noqa: E402
+import pandas as pd  # noqa: E402
+from sqlalchemy import text  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from db import PROJECT_ROOT, get_engine  # noqa: E402
+from stats_utils import compare_groups  # noqa: E402
+
+OUT_DIR = PROJECT_ROOT / "data" / "processed"
+FIG_DIR = PROJECT_ROOT / "reports" / "figures"
+REPORT_PATH = PROJECT_ROOT / "reports" / "late_impact.md"
+
+# Chart style: validated default palette (dataviz reference), light mode.
+ON_TIME_COLOR, LATE_COLOR = "#257de0", "#f47230"   # categorical slots 1 and 2
+TEXT, TEXT_2, GRID = "#191919", "#666666", "#e5e5e5"
+plt.rcParams.update({
+    "font.size": 10, "axes.edgecolor": GRID, "axes.labelcolor": TEXT_2,
+    "xtick.color": TEXT_2, "ytick.color": TEXT_2, "axes.titlecolor": TEXT,
+    "axes.titlesize": 12, "axes.titleweight": "bold", "axes.spines.top": False,
+    "axes.spines.right": False, "figure.dpi": 150,
+})
+
+VIEWS = {
+    "impact_late_vs_on_time": ("Late vs on-time orders", "delivery DESC"),
+    "impact_score_distribution": ("Score distribution within each group",
+                                  "delivery DESC, review_score"),
+    "impact_low_scores_late_share": ("Share of reviews that followed a late delivery", None),
+    "impact_by_days_late": ("Review score by days late", "bin_start"),
+    "impact_review_timing": ("Was the review written before the parcel arrived?",
+                             "delivery DESC, review_written"),
+}
+
+
+def to_markdown(df: pd.DataFrame) -> str:
+    header = "| " + " | ".join(map(str, df.columns)) + " |"
+    divider = "|" + "---|" * len(df.columns)
+    rows = ["| " + " | ".join(map(str, r)) + " |" for r in df.itertuples(index=False)]
+    return "\n".join([header, divider, *rows])
+
+
+def chart_distribution(dist: pd.DataFrame, path: Path) -> None:
+    """Grouped bars: % of each group giving 1..5 stars."""
+    pivot = dist.pivot(index="review_score", columns="delivery", values="pct_of_group")
+    fig, ax = plt.subplots(figsize=(7.5, 4.2))
+    width = 0.38
+    x = pivot.index.to_numpy()
+    for offset, group, color in [(-width / 2, "On time", ON_TIME_COLOR),
+                                 (width / 2, "Late", LATE_COLOR)]:
+        bars = ax.bar(x + offset, pivot[group], width - 0.03, color=color, label=group,
+                      zorder=3)
+        # Label only the two extremes (1 and 5 stars), where the story is.
+        for bar, score in zip(bars, x, strict=True):
+            if score in (1, 5):
+                ax.annotate(f"{bar.get_height():.1f}%",
+                            (bar.get_x() + bar.get_width() / 2, bar.get_height()),
+                            xytext=(0, 3), textcoords="offset points", ha="center",
+                            fontsize=9, color=TEXT)
+    ax.set_xticks(x, [f"{s} star" + ("" if s == 1 else "s") for s in x])
+    ax.set_xlabel("Review score")
+    ax.set_ylabel("Share of orders in group (%)")
+    ax.set_title("Late orders get far more 1-star and far fewer 5-star reviews")
+    ax.yaxis.grid(True, color=GRID, zorder=0)
+    ax.legend(frameon=False, loc="upper center")
+    fig.tight_layout()
+    fig.savefig(path)
+    plt.close(fig)
+
+
+def chart_by_days_late(bins: pd.DataFrame, path: Path) -> None:
+    """Bars: average score per days-late bin, with order counts."""
+    fig, ax = plt.subplots(figsize=(7.5, 4.2))
+    colors = [ON_TIME_COLOR] + [LATE_COLOR] * (len(bins) - 1)
+    bars = ax.bar(bins["days_late_bin"], bins["avg_review_score"], 0.6, color=colors,
+                  zorder=3)
+    for bar, (_, row) in zip(bars, bins.iterrows(), strict=True):
+        ax.annotate(f"{row.avg_review_score:.2f}\n(n={row.reviewed_orders:,})",
+                    (bar.get_x() + bar.get_width() / 2, bar.get_height()),
+                    xytext=(0, 3), textcoords="offset points", ha="center",
+                    fontsize=8.5, color=TEXT)
+    ax.set_ylim(0, 5.4)
+    ax.set_xlabel("Days delivered after the estimated date")
+    ax.set_ylabel("Average review score (1-5 stars)")
+    ax.set_title("Scores drop steeply in the first week late, then bottom out")
+    ax.yaxis.grid(True, color=GRID, zorder=0)
+    fig.tight_layout()
+    fig.savefig(path)
+    plt.close(fig)
+
+
+def main() -> int:
+    engine = get_engine()
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    FIG_DIR.mkdir(parents=True, exist_ok=True)
+
+    tables = {}
+    lines = ["# Phase 3 – Impact of late delivery on satisfaction", "",
+             "Generated by `src/04_late_impact.py`. Reviewed delivered orders only.", ""]
+    for view, (title, order_by) in VIEWS.items():
+        sql = f"SELECT * FROM {view}" + (f" ORDER BY {order_by}" if order_by else "")
+        df = pd.read_sql(text(sql), engine)
+        df.to_csv(OUT_DIR / f"{view}.csv", index=False)
+        tables[view] = df
+        print(f"\n== {title} ==\n{df.to_string(index=False)}")
+        lines += [f"## {title}", "", to_markdown(df), ""]
+
+    # ---- Significance test on the order-level scores -------------------------
+    scores = pd.read_sql(text("""
+        SELECT is_on_time, review_score FROM v_order_delivery
+        WHERE review_score IS NOT NULL"""), engine)
+    on_time = scores.loc[scores.is_on_time, "review_score"]
+    late = scores.loc[~scores.is_on_time, "review_score"]
+    res = compare_groups(on_time, late)
+    p_text = "< 1e-300" if res.p_value == 0 else f"{res.p_value:.3g}"
+    stats_md = [
+        "## Mann-Whitney U test: on-time vs late scores", "",
+        "| Measure | Value |", "|---|---|",
+        f"| On-time orders (n) | {res.n_a:,} |",
+        f"| Late orders (n) | {res.n_b:,} |",
+        f"| U statistic | {res.u:,.0f} |",
+        f"| p-value (two-sided) | {p_text} |",
+        f"| P(random on-time order scores higher than random late order), ties = half"
+        f" | {res.prob_a_higher:.3f} |",
+        f"| Effect size: rank-biserial r (= Cliff's delta) | {res.rank_biserial:.3f}"
+        f" ({res.size_label}) |", "",
+    ]
+    print("\n" + "\n".join(stats_md))
+    lines += stats_md
+
+    chart_distribution(tables["impact_score_distribution"],
+                       FIG_DIR / "03_score_distribution.png")
+    chart_by_days_late(tables["impact_by_days_late"], FIG_DIR / "03_score_by_days_late.png")
+    lines += ["## Charts", "", "![](figures/03_score_distribution.png)", "",
+              "![](figures/03_score_by_days_late.png)", ""]
+
+    REPORT_PATH.write_text("\n".join(lines), encoding="utf-8")
+    print(f"Saved {REPORT_PATH.relative_to(PROJECT_ROOT)} and 2 charts in reports/figures/")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
