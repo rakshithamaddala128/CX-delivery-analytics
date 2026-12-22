@@ -1,0 +1,274 @@
+/// One row per delivered order (96,470). Grain: order.
+table fact_orders
+
+	/// Delivered orders in the current filter.
+	measure 'Delivered Orders' = COUNTROWS ( fact_orders )
+		formatString: #,##0
+		displayFolder: Volume
+
+	/// Orders delivered after the promised date.
+	measure 'Late Orders' = SUM ( fact_orders[is_late] )
+		formatString: #,##0
+		displayFolder: Volume
+
+	/// Share of delivered orders that arrived on or before the promised date.
+	measure 'On-Time Rate' = DIVIDE ( SUM ( fact_orders[is_on_time] ), [Delivered Orders] )
+		formatString: 0.00%
+		displayFolder: Delivery
+
+	/// Share of delivered orders that arrived late.
+	measure 'Late Rate' = DIVIDE ( [Late Orders], [Delivered Orders] )
+		formatString: 0.00%
+		displayFolder: Delivery
+
+	/// Average days from purchase to delivery.
+	measure 'Avg Delivery Days' = AVERAGE ( fact_orders[delivery_days] )
+		formatString: 0.00
+		displayFolder: Delivery
+
+	/// Delivered orders that have a review score.
+	measure 'Reviewed Orders' = SUM ( fact_orders[has_review] )
+		formatString: #,##0
+		displayFolder: Volume
+
+	/// Average review score, 1 to 5 stars. Orders without a review are ignored.
+	measure 'Avg Review Score' = AVERAGE ( fact_orders[review_score] )
+		formatString: 0.00
+		displayFolder: Satisfaction
+
+	/// Share of reviewed orders scored 1 or 2 stars.
+	measure 'Low-Rating Rate' = DIVIDE ( SUM ( fact_orders[is_low_rating] ), [Reviewed Orders] )
+		formatString: 0.00%
+		displayFolder: Satisfaction
+
+	/// Share of orders that arrived more than 7 days before the promised date.
+	measure 'Early 7+ Days Rate' =
+			DIVIDE (
+				CALCULATE ( [Delivered Orders], fact_orders[estimate_error_days] > 7 ),
+				[Delivered Orders]
+			)
+
+		formatString: 0.00%
+		displayFolder: Delivery
+
+	/// Change in on-time rate versus the previous month, in percentage points.
+	measure 'On-Time Rate MoM (pts)' =
+			VAR CurrentRate = [On-Time Rate]
+			VAR PreviousRate = CALCULATE ( [On-Time Rate], DATEADD ( dim_date[date], -1, MONTH ) )
+			RETURN
+				IF ( NOT ISBLANK ( PreviousRate ), ( CurrentRate - PreviousRate ) * 100 )
+
+		formatString: +0.00;-0.00;0.00
+		displayFolder: Delivery
+
+	/// This row's late orders as a share of all late orders currently selected.
+	measure 'Share of Late Orders' = DIVIDE ( [Late Orders], CALCULATE ( [Late Orders], ALLSELECTED () ) )
+		formatString: 0.00%
+		displayFolder: Root cause
+
+	/// Share of late orders (with a valid split) whose delay was mainly the carrier's.
+	measure 'Logistics-Caused %' =
+			VAR WithCause = CALCULATE ( [Delivered Orders], NOT ISBLANK ( fact_orders[main_cause] ) )
+			VAR Logistics = CALCULATE ( [Delivered Orders],
+				fact_orders[main_cause] = "Logistics (carrier too slow)" )
+			RETURN
+				DIVIDE ( Logistics, WithCause )
+
+		formatString: 0.00%
+		displayFolder: Root cause
+
+	column order_id
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: order_id
+
+	column purchase_date
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: purchase_date
+
+	column customer_state
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: customer_state
+
+	column seller_id
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: seller_id
+
+	column category
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: category
+
+	column is_on_time
+		dataType: int64
+		summarizeBy: sum
+		sourceColumn: is_on_time
+
+	column is_late
+		dataType: int64
+		summarizeBy: sum
+		sourceColumn: is_late
+
+	column delivery_days
+		dataType: double
+		formatString: 0.00
+		summarizeBy: sum
+		sourceColumn: delivery_days
+
+	column promised_days
+		dataType: int64
+		summarizeBy: sum
+		sourceColumn: promised_days
+
+	column estimate_error_days
+		dataType: int64
+		summarizeBy: sum
+		sourceColumn: estimate_error_days
+
+	column days_late
+		dataType: int64
+		summarizeBy: sum
+		sourceColumn: days_late
+
+	column days_late_bin
+		dataType: string
+		summarizeBy: none
+		sourceColumn: days_late_bin
+		sortByColumn: days_late_bin_order
+
+	column days_late_bin_order
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: days_late_bin_order
+
+	column review_score
+		dataType: int64
+		summarizeBy: sum
+		sourceColumn: review_score
+
+	column is_low_rating
+		dataType: int64
+		summarizeBy: sum
+		sourceColumn: is_low_rating
+
+	column has_review
+		dataType: int64
+		summarizeBy: sum
+		sourceColumn: has_review
+
+	column n_items
+		dataType: int64
+		summarizeBy: sum
+		sourceColumn: n_items
+
+	column is_multi_seller
+		dataType: int64
+		summarizeBy: sum
+		sourceColumn: is_multi_seller
+
+	column items_value
+		dataType: double
+		formatString: #,##0.00
+		summarizeBy: sum
+		sourceColumn: items_value
+
+	column freight_value
+		dataType: double
+		formatString: #,##0.00
+		summarizeBy: sum
+		sourceColumn: freight_value
+
+	column distance_km
+		dataType: double
+		formatString: #,##0.0
+		summarizeBy: sum
+		sourceColumn: distance_km
+
+	column distance_band
+		dataType: string
+		summarizeBy: none
+		sourceColumn: distance_band
+		sortByColumn: distance_band_order
+
+	column distance_band_order
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: distance_band_order
+
+	column route
+		dataType: string
+		summarizeBy: none
+		sourceColumn: route
+
+	column main_cause
+		dataType: string
+		summarizeBy: none
+		sourceColumn: main_cause
+
+	column seller_delay_days
+		dataType: double
+		formatString: 0.00
+		summarizeBy: sum
+		sourceColumn: seller_delay_days
+
+	column carrier_overrun_days
+		dataType: double
+		formatString: 0.00
+		summarizeBy: sum
+		sourceColumn: carrier_overrun_days
+
+	partition fact_orders = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents(DataFolder & "fact_orders.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+					// Empty CSV cells become real blanks (null), not empty text.
+					Blanks = Table.ReplaceValue(Promoted, "", null, Replacer.ReplaceValue, Table.ColumnNames(Promoted)),
+					// en-US culture: '12.56' always reads as twelve point five six.
+					Typed = Table.TransformColumnTypes(
+						Blanks,
+						{
+							{"order_id", type text},
+							{"purchase_date", type date},
+							{"customer_state", type text},
+							{"seller_id", type text},
+							{"category", type text},
+							{"is_on_time", Int64.Type},
+							{"is_late", Int64.Type},
+							{"delivery_days", type number},
+							{"promised_days", Int64.Type},
+							{"estimate_error_days", Int64.Type},
+							{"days_late", Int64.Type},
+							{"days_late_bin", type text},
+							{"days_late_bin_order", Int64.Type},
+							{"review_score", Int64.Type},
+							{"is_low_rating", Int64.Type},
+							{"has_review", Int64.Type},
+							{"n_items", Int64.Type},
+							{"is_multi_seller", Int64.Type},
+							{"items_value", type number},
+							{"freight_value", type number},
+							{"distance_km", type number},
+							{"distance_band", type text},
+							{"distance_band_order", Int64.Type},
+							{"route", type text},
+							{"main_cause", type text},
+							{"seller_delay_days", type number},
+							{"carrier_overrun_days", type number}
+						},
+						"en-US"
+					)
+				in
+					Typed

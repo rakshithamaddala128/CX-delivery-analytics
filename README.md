@@ -55,7 +55,7 @@ assumptions, not forecasts; each action should be piloted first. Details and ari
 | 3. Impact on satisfaction | Late vs on-time scores, days-late bins, Mann-Whitney U + effect size | [reports/late_impact.md](reports/late_impact.md) |
 | 4. Root causes | Seller-vs-carrier delay split, routes, haversine distance, Pareto, logistic regression | `sql/04_root_cause.sql`, [reports/root_cause.md](reports/root_cause.md) |
 | 5. Recommendations | What-if projections with arithmetic and assumptions; out-of-sample test | [reports/recommendations.md](reports/recommendations.md) |
-| 6. Power BI handoff | Star schema CSVs + DAX measures + 3-page layout | `sql/05_powerbi.sql`, [POWERBI_GUIDE.md](POWERBI_GUIDE.md) |
+| 6. Power BI dashboard | Star schema CSVs + ready-made Power BI Project (3 pages, 12 DAX measures) | `sql/05_powerbi.sql`, [powerbi/](powerbi/), [POWERBI_GUIDE.md](POWERBI_GUIDE.md) |
 | 7. Write-up | Story notebook, learning notes, resume results | [notebooks/analysis.ipynb](notebooks/analysis.ipynb), [LEARNING.md](LEARNING.md), [RESULTS_FOR_RESUME.md](RESULTS_FOR_RESUME.md) |
 
 Every judgement call (scope, exclusions, rule changes) is logged with its reason in
@@ -132,6 +132,8 @@ notebooks/  analysis.ipynb – the story, reading results from the database
 reports/    generated reports and figures
 docs/       KPI definitions, decision log, production-readiness checklist
 data/       raw/ processed/ powerbi/  (git-ignored)
+powerbi/    CX_Delivery.pbip: Power BI Project (TMDL model + PBIR report), built by
+            scripts/build_powerbi_project.py; open it in Power BI Desktop (see POWERBI_GUIDE.md)
 ```
 
 ## Data & licence

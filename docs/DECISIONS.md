@@ -57,3 +57,5 @@ or a follow-up query run on 2026-12-19.
 | 28 | Fact needs exactly one seller and category per order | Use the most expensive item's seller/category (same rule as Phase 4) | Keeps the star schema many-to-one. |
 | 29 | Power BI's classic Map/Filled map visuals are scheduled for deprecation (Microsoft docs, Dec 2026) | Guide uses Azure Maps; dim_customer_state carries lat/long as a fallback | Avoids building on a visual that's being retired. |
 | 30 | Whole-number columns with blanks exported as 4.0 | Export as nullable integers; add sort-order columns for bins | Correct types and label order on import. |
+| 31 | Dashboard had to be built without Power BI Desktop on this machine | Generate a Power BI Project (TMDL + PBIR) from `scripts/build_powerbi_project.py`; shell from Microsoft's CLI `scaffold`; validate with its `validate` | Reproducible, reviewable in git; must still be opened once in Desktop to confirm rendering. |
+| 32 | Power Query needs an absolute CSV folder path | `DataFolder` parameter with a placeholder value in git | Keeps the Windows user name out of the public repo; one setting to change after opening. |

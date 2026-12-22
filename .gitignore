@@ -25,3 +25,8 @@ __pycache__/
 .idea/
 Thumbs.db
 .DS_Store
+
+# Power BI: Desktop's per-user state and data cache (cache.abf holds the data), and .pbix
+# files (they embed the data; the Olist licence means raw data isn't redistributed here)
+powerbi/**/.pbi/
+*.pbix

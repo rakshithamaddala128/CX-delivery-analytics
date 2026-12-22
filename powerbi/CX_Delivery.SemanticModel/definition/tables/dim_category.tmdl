@@ -1,0 +1,39 @@
+/// Product categories (English name, Portuguese name, product count).
+table dim_category
+
+	column category
+		dataType: string
+		isKey
+		summarizeBy: none
+		sourceColumn: category
+
+	column category_pt
+		dataType: string
+		summarizeBy: none
+		sourceColumn: category_pt
+
+	column products
+		dataType: int64
+		summarizeBy: sum
+		sourceColumn: products
+
+	partition dim_category = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents(DataFolder & "dim_category.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+					// Empty CSV cells become real blanks (null), not empty text.
+					Blanks = Table.ReplaceValue(Promoted, "", null, Replacer.ReplaceValue, Table.ColumnNames(Promoted)),
+					// en-US culture: '12.56' always reads as twelve point five six.
+					Typed = Table.TransformColumnTypes(
+						Blanks,
+						{
+							{"category", type text},
+							{"category_pt", type text},
+							{"products", Int64.Type}
+						},
+						"en-US"
+					)
+				in
+					Typed

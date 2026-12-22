@@ -1,0 +1,57 @@
+/// Sellers with their late-rate decile (sellers with 30+ orders).
+table dim_seller
+
+	column seller_id
+		dataType: string
+		isKey
+		summarizeBy: none
+		sourceColumn: seller_id
+
+	column seller_city
+		dataType: string
+		summarizeBy: none
+		sourceColumn: seller_city
+
+	column seller_state
+		dataType: string
+		summarizeBy: none
+		sourceColumn: seller_state
+
+	column seller_zip_prefix
+		dataType: string
+		summarizeBy: none
+		sourceColumn: seller_zip_prefix
+
+	column late_decile
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: late_decile
+
+	column seller_segment
+		dataType: string
+		summarizeBy: none
+		sourceColumn: seller_segment
+
+	partition dim_seller = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents(DataFolder & "dim_seller.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+					// Empty CSV cells become real blanks (null), not empty text.
+					Blanks = Table.ReplaceValue(Promoted, "", null, Replacer.ReplaceValue, Table.ColumnNames(Promoted)),
+					// en-US culture: '12.56' always reads as twelve point five six.
+					Typed = Table.TransformColumnTypes(
+						Blanks,
+						{
+							{"seller_id", type text},
+							{"seller_city", type text},
+							{"seller_state", type text},
+							{"seller_zip_prefix", type text},
+							{"late_decile", Int64.Type},
+							{"seller_segment", type text}
+						},
+						"en-US"
+					)
+				in
+					Typed

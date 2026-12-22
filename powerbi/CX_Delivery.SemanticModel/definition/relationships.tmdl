@@ -1,0 +1,15 @@
+relationship fact_orders_purchase_date_to_dim_date
+	fromColumn: fact_orders.purchase_date
+	toColumn: dim_date.date
+
+relationship fact_orders_customer_state_to_dim_customer_state
+	fromColumn: fact_orders.customer_state
+	toColumn: dim_customer_state.customer_state
+
+relationship fact_orders_seller_id_to_dim_seller
+	fromColumn: fact_orders.seller_id
+	toColumn: dim_seller.seller_id
+
+relationship fact_orders_category_to_dim_category
+	fromColumn: fact_orders.category
+	toColumn: dim_category.category

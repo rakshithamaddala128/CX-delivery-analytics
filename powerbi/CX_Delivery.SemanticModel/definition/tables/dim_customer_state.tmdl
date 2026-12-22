@@ -1,0 +1,67 @@
+/// Brazilian customer states (27) with region and map coordinates.
+table dim_customer_state
+
+	column customer_state
+		dataType: string
+		isKey
+		summarizeBy: none
+		sourceColumn: customer_state
+
+	column state_name
+		dataType: string
+		dataCategory: StateOrProvince
+		summarizeBy: none
+		sourceColumn: state_name
+
+	column map_location
+		dataType: string
+		dataCategory: Place
+		summarizeBy: none
+		sourceColumn: map_location
+
+	column region
+		dataType: string
+		summarizeBy: none
+		sourceColumn: region
+
+	column latitude
+		dataType: double
+		dataCategory: Latitude
+		summarizeBy: none
+		sourceColumn: latitude
+
+	column longitude
+		dataType: double
+		dataCategory: Longitude
+		summarizeBy: none
+		sourceColumn: longitude
+
+	column is_often_late_state
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: is_often_late_state
+
+	partition dim_customer_state = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents(DataFolder & "dim_customer_state.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+					// Empty CSV cells become real blanks (null), not empty text.
+					Blanks = Table.ReplaceValue(Promoted, "", null, Replacer.ReplaceValue, Table.ColumnNames(Promoted)),
+					// en-US culture: '12.56' always reads as twelve point five six.
+					Typed = Table.TransformColumnTypes(
+						Blanks,
+						{
+							{"customer_state", type text},
+							{"state_name", type text},
+							{"map_location", type text},
+							{"region", type text},
+							{"latitude", type number},
+							{"longitude", type number},
+							{"is_often_late_state", Int64.Type}
+						},
+						"en-US"
+					)
+				in
+					Typed

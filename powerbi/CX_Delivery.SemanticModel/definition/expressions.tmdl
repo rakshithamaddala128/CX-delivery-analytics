@@ -1,0 +1,2 @@
+/// Folder holding the five CSVs from src/07_export_powerbi.py, ending with a backslash.
+expression DataFolder = "C:\CHANGE-ME\cx-delivery-analytics\data\powerbi\" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]
