@@ -14,7 +14,7 @@ guardrails don't apply. The ones that do:
 | Load runs in one transaction (all-or-nothing) | Done |
 | Dependencies pinned (`requirements.txt`, `requirements-dev.txt`) | Done |
 | Linter (ruff) | Done – clean |
-| Dependency audit (pip-audit, runtime + dev incl. ipykernel/nbconvert) | Done – no known vulnerabilities (2026-12-19) |
+| Dependency audit (pip-audit, runtime + dev incl. ipykernel/nbconvert), runs in CI on every push | Done – one accepted finding, see below (2026-12-22) |
 | Secret scanner (gitleaks 8.30.1 pre-commit hook, `scripts/pre-commit-gitleaks.sh`; fails closed if gitleaks is missing) | Done |
 | Tests: env validation, load-file parsing | Done (4 tests) |
 | Tests for on-time flag, delivery days, estimate error, days late, days-late bins (run real SQL functions, rolled back) | Done (20 tests) |
@@ -30,3 +30,8 @@ guardrails don't apply. The ones that do:
 
 - **Notebook outputs are committed** so charts render on GitHub. They contain only aggregated
   results (no raw data, no credentials); checked before commit.
+- **Accepted risk: CVE-2026-137940 / GHSA-rr9w-vmjp-9cg9 in pillow 13.0.0** (pulled in by matplotlib).
+  A crafted TIFF run through `ImageMath` divide/modulo can crash the process. No fixed release exists
+  yet (2026-12-22). This project never opens outside images and never uses `ImageMath`; matplotlib
+  only writes PNGs we draw. CI ignores this one ID only. **Action:** when a patched pillow ships, pin
+  it in `requirements.txt` and remove the `--ignore-vuln` from `.github/workflows/ci.yml`.

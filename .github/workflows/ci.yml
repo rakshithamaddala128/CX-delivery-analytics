@@ -48,7 +48,10 @@ jobs:
         run: pytest -q -rs
 
       - name: Dependency audit (pip-audit)
-        run: pip-audit -r requirements.txt -r requirements-dev.txt
+        # CVE-2026-137940 (pillow ImageMath crash on crafted TIFF): no fixed release yet, and this
+        # project never opens outside images or uses ImageMath. Accepted in
+        # docs/PRODUCTION_READINESS.md; remove this ignore once a patched pillow is out.
+        run: pip-audit -r requirements.txt -r requirements-dev.txt --ignore-vuln CVE-2026-137940
 
       - name: Secret scan (gitleaks, checksum-verified)
         run: |
