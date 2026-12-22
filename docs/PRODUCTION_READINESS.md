@@ -22,11 +22,11 @@ guardrails don't apply. The ones that do:
 | Tests for haversine, delay split (incl. exact decomposition on real data), Pareto helper | Done (12 tests) |
 | Tests for what-if arithmetic and route-based estimates | Done (7 tests) |
 | Power BI export: star-schema check (unique keys, no orphan facts) runs on every export; unit-tested | Done (2 tests) |
+| CI (GitHub Actions, `.github/workflows/ci.yml`): ruff, pytest (21 run, 31 DB tests skip), pip-audit, gitleaks full-history scan (binary checksum-verified); actions pinned to commit SHAs; read-only token | Done |
+| GitHub repo settings: Dependabot alerts, branch protection on `main` | Pending – owner must enable in repo Settings |
 | Dataset licence respected (CC BY-NC-SA 4.0: non-commercial, attribute, raw data not committed) | Done (data/ ignored); attribution in README |
 
 ## Not applicable / accepted for this project
 
-- **CI (GitHub Actions)**: pending. Tests that need the database skip automatically without one;
-  a CI job would run lint, the non-database tests, pip-audit and gitleaks on every push.
 - **Notebook outputs are committed** so charts render on GitHub. They contain only aggregated
   results (no raw data, no credentials); checked before commit.

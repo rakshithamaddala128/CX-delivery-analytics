@@ -1,5 +1,7 @@
 # Customer Experience & Delivery Analytics (Olist, Brazil)
 
+[![CI](https://github.com/rakshithamaddala128/CX-delivery-analytics/actions/workflows/ci.yml/badge.svg)](https://github.com/rakshithamaddala128/CX-delivery-analytics/actions/workflows/ci.yml)
+
 How does delivery performance drive customer satisfaction on a Brazilian e-commerce
 marketplace, what causes late deliveries, and what should operations do about it?
 
@@ -110,6 +112,10 @@ jupyter nbconvert --to notebook --execute --inplace notebooks/analysis.ipynb
 
 **Secret scanning:** install gitleaks (`winget install --id Gitleaks.Gitleaks`) and the hook
 `cp scripts/pre-commit-gitleaks.sh .git/hooks/pre-commit`; every commit is then scanned.
+
+**CI:** every push runs [.github/workflows/ci.yml](.github/workflows/ci.yml): ruff, the tests
+that don't need a database (database tests skip there), pip-audit and a gitleaks scan of the
+full history.
 
 **Environment variables** (in `.env`, git-ignored; see `.env.example`): `PGHOST`, `PGPORT`,
 `PGDATABASE`, `PGUSER`, `PGPASSWORD`. The pipeline connects as a least-privilege user
