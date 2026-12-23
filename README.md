@@ -6,7 +6,7 @@ How does delivery performance drive customer satisfaction on a Brazilian e-comme
 marketplace, what causes late deliveries, and what should operations do about it?
 
 **Stack:** PostgreSQL 18 · SQL (CTEs, window functions) · Python (pandas, SciPy, statsmodels,
-matplotlib) · pytest · Power BI (star schema + DAX guide)
+matplotlib) · pytest · Power BI (star schema, DAX, 3-page dashboard)
 
 ## Key findings
 
@@ -31,6 +31,15 @@ On 96,470 delivered orders (Sep 2016 – Aug 2018):
 |---|---|
 | ![](reports/figures/03_score_by_days_late.png) | ![](reports/figures/04_delay_split.png) |
 | ![](reports/figures/04_late_by_distance.png) | ![](reports/figures/04_odds_ratios.png) |
+
+## Power BI dashboard
+
+A 3-page dashboard ([powerbi/](powerbi/), opened and checked in Power BI Desktop; every card
+matches the verified numbers). How to open it: [POWERBI_GUIDE.md](POWERBI_GUIDE.md).
+
+![Overview page](reports/figures/06_dashboard_overview.png)
+![Where page](reports/figures/06_dashboard_where.png)
+![Why page](reports/figures/06_dashboard_why.png)
 
 ## Recommendations (projected impact)
 

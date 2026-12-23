@@ -79,20 +79,22 @@ results that happened. In an interview, explain the assumptions (`reports/recomm
 
 ## Tools / scope bullet
 
-> **Built a reproducible PostgreSQL + Python pipeline (1.55M rows across 9 tables, 52 automated
+> **Built a reproducible PostgreSQL + Python pipeline (1.55M rows across 9 tables, 58 automated
 > tests) with SQL KPIs (CTEs, window functions), statistical testing, logistic regression and a
-> Power BI star schema.**
+> 3-page Power BI dashboard (star schema, 12 DAX measures).**
 
 | Number | Value | Source |
 |---|---|---|
 | Rows loaded | 1,550,922 (99,441 + 3,095 + 71 + 32,951 + 1,000,163 + 99,441 + 112,650 + 103,886 + 99,224) | `reports/data_quality.md` "Row counts" |
-| Tests | 52 passing | `pytest` |
+| Tests | 58 passing | `pytest` |
+| Dashboard | 3 pages, 12 DAX measures; cards match the check values in Power BI Desktop | `powerbi/`, `reports/powerbi_check_values.md` |
 
 ---
 
 ## Before you use these
 
-- If you build the Power BI dashboard yourself, you can add *"and a 3-page Power BI dashboard"*.
-  Only claim it once it exists.
+- The Power BI dashboard exists and was checked in Power BI Desktop. Be ready to say how it was
+  made: generated as a Power BI Project (TMDL + PBIR) by a Python script, validated with
+  Microsoft's CLI, then opened and checked in Desktop. Open it once yourself so you can demo it.
 - The database really is PostgreSQL (18.7), so "PostgreSQL" on your resume is accurate.
 - Keep the dataset credit: Olist, Brazilian E-Commerce Public Dataset (Kaggle), CC BY-NC-SA 4.0.

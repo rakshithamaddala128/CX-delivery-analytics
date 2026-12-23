@@ -350,6 +350,13 @@ def roles(**role_fields: list) -> dict:
     return state
 
 
+def rename(state: dict, role: str, names: list[str]) -> dict:
+    """Short column headers (projection displayName), in projection order."""
+    for projection, name in zip(state[role]["projections"], names, strict=True):
+        projection["displayName"] = name
+    return state
+
+
 def sort_by(field: dict, direction: str = "Descending") -> dict:
     return {"sort": [{"field": field, "direction": direction}], "isDefaultSort": True}
 
@@ -373,7 +380,10 @@ def axis_objects(bar_colour: str, labels: bool, label_fmt_pct: bool = False) -> 
         "categoryAxis": [{"properties": {"show": lit("true")}}],
     }
     if labels:
-        objects["labels"] = [{"properties": {"show": lit("true"), "color": color(TEXT_2)}}]
+        objects["labels"] = [{"properties": {
+            "show": lit("true"), "color": color(TEXT_2),
+            "labelDisplayUnits": lit("1D"),  # exact values, not 1.4K
+        }}]
     return objects
 
 
@@ -527,6 +537,9 @@ def card(measures: list[str], title: str | None = None) -> dict:
     v = {
         "visualType": "cardVisual",
         "query": {"queryState": roles(Data=[measure(m) for m in measures])},
+        # exact values (96,470 rather than 96K); 1 = no display units
+        "objects": {"value": [{"properties": {"labelDisplayUnits": lit("1D")},
+                               "selector": {"id": "default"}}]},
     }
     if title:
         v["visualContainerObjects"] = vco_title(title)
@@ -580,29 +593,26 @@ def build_pages() -> list[Page]:
     # Page 2 -- where ---------------------------------------------------
     p2 = Page("where", "2. Where")
     header(p2, "Where are deliveries late?",
-           "Click a state on the map to filter the page. Expand a state in the table to "
+           "Click a state's bar to filter the page. Expand a state in the table to "
            "see its sellers.")
-    p2.add("map", 24, 100, 600, 604, {
-        "visualType": "azureMap",
-        "query": {"queryState": {
-            **roles(Category=[col("dim_customer_state", "map_location")]),
-            "Size": roles(Size=[measure("Late Orders")])["Size"],
-            "Tooltips": roles(Tooltips=[measure("On-Time Rate"),
-                                        measure("Delivered Orders")])["Tooltips"],
-        }},
-        "objects": {"bubbleLayer": [{"properties": {
-            "show": lit("true"), "sizeByValue": lit("true")}}]},
-        "visualContainerObjects": vco_title("Late orders by customer state (bubble size)"),
-    })
-    p2.add("state_matrix", 648, 100, 608, 360, {
+    # A ranked bar chart rather than an Azure Maps visual: Azure Maps needs a work or school
+    # Power BI sign-in, so it would be blank for most people opening this file.
+    p2.add("state_bar", 24, 100, 600, 604, chart(
+        "clusteredBarChart", col("dim_customer_state", "customer_state"), [measure("Late Rate")],
+        "Late rate by customer state (worst first; hover for order counts)", ORANGE,
+        labels=True,
+        tooltips=[measure("Late Orders"), measure("Delivered Orders")],
+        sort=sort_by(measure("Late Rate"))))
+    p2.add("state_matrix", 648, 100, 608, 276, {
         "visualType": "pivotTable",
         "query": {
             "queryState": {
-                **roles(Rows=[col("dim_customer_state", "state_name"),
-                              col("dim_seller", "seller_id")]),
-                "Values": roles(Values=[measure("Delivered Orders"), measure("Late Orders"),
-                                        measure("On-Time Rate"),
-                                        measure("Avg Review Score")])["Values"],
+                **rename(roles(Rows=[col("dim_customer_state", "state_name"),
+                                     col("dim_seller", "seller_id")]),
+                         "Rows", ["State", "Seller"]),
+                **rename(roles(Values=[measure("Delivered Orders"), measure("Late Orders"),
+                                       measure("On-Time Rate"), measure("Avg Review Score")]),
+                         "Values", ["Orders", "Late", "On time", "Avg stars"]),
             },
             "sortDefinition": sort_by(measure("Late Orders")),
         },
@@ -611,12 +621,12 @@ def build_pages() -> list[Page]:
             "autoSizeColumnWidth": lit("true")}}]},
         "visualContainerObjects": vco_title("States ranked by late orders (expand for sellers)"),
     })
-    p2.add("region_bar", 648, 472, 608, 148, chart(
+    p2.add("region_bar", 648, 388, 608, 244, chart(
         "clusteredBarChart", col("dim_customer_state", "region"), [measure("On-Time Rate")],
         "On-time rate by region", BLUE, labels=True,
         tooltips=[measure("Delivered Orders")],
         sort=sort_by(measure("On-Time Rate"), "Ascending")))
-    p2.add("note", 648, 632, 608, 72, textbox([
+    p2.add("note", 648, 644, 608, 60, textbox([
         ("Rio de Janeiro is the 2nd-biggest market but only 87.89% on time. Northeast "
          "states are late most often.", 12, False, TEXT_2),
     ]))
@@ -639,7 +649,7 @@ def build_pages() -> list[Page]:
         tooltips=[measure("Delivered Orders")],
         sort=sort_by(col(FACT, "distance_band"), "Ascending")),
         [filter_not_blank(FACT, "distance_band", stable_id("f", "distance"))])
-    p3.add("routes_bar", 856, 100, 400, 308, chart(
+    p3.add("routes_bar", 856, 100, 400, 352, chart(
         "clusteredBarChart", col(FACT, "route"), [measure("Late Orders")],
         "Top 10 routes by late orders (seller state -> customer state)", ORANGE,
         labels=True, tooltips=[measure("Late Rate"), measure("Delivered Orders")],
@@ -648,10 +658,12 @@ def build_pages() -> list[Page]:
     p3.add("segments", 24, 424, 808, 280, {
         "visualType": "tableEx",
         "query": {
-            "queryState": roles(Values=[
+            "queryState": rename(roles(Values=[
                 col("dim_seller", "seller_segment"), measure("Delivered Orders"),
                 measure("Late Orders"), measure("Late Rate"),
                 measure("Share of Late Orders")]),
+                "Values", ["Seller segment", "Orders", "Late orders", "Late rate",
+                           "Share of all late orders"]),
             "sortDefinition": sort_by(measure("Late Rate")),
         },
         "objects": {"columnHeaders": [{"properties": {
@@ -659,7 +671,7 @@ def build_pages() -> list[Page]:
             "autoSizeColumnWidth": lit("true")}}]},
         "visualContainerObjects": vco_title("Seller segments: the worst 10% of sellers"),
     })
-    p3.add("note", 856, 424, 400, 280, textbox([
+    p3.add("note", 856, 468, 400, 236, textbox([
         ("What to do", 14, True, TEXT),
         ("1. Seller SLA: bring the worst-decile sellers up to the median late rate.",
          12, False, TEXT_2),

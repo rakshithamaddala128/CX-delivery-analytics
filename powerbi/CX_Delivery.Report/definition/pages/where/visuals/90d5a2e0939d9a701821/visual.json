@@ -5,7 +5,7 @@
     "x": 648,
     "y": 100,
     "z": 4000,
-    "height": 360,
+    "height": 276,
     "width": 608,
     "tabOrder": 4000
   },
@@ -28,7 +28,8 @@
               },
               "queryRef": "dim_customer_state.state_name",
               "nativeQueryRef": "state_name",
-              "active": true
+              "active": true,
+              "displayName": "State"
             },
             {
               "field": {
@@ -42,7 +43,8 @@
                 }
               },
               "queryRef": "dim_seller.seller_id",
-              "nativeQueryRef": "seller_id"
+              "nativeQueryRef": "seller_id",
+              "displayName": "Seller"
             }
           ]
         },
@@ -60,7 +62,8 @@
                 }
               },
               "queryRef": "fact_orders.Delivered Orders",
-              "nativeQueryRef": "Delivered Orders"
+              "nativeQueryRef": "Delivered Orders",
+              "displayName": "Orders"
             },
             {
               "field": {
@@ -74,7 +77,8 @@
                 }
               },
               "queryRef": "fact_orders.Late Orders",
-              "nativeQueryRef": "Late Orders"
+              "nativeQueryRef": "Late Orders",
+              "displayName": "Late"
             },
             {
               "field": {
@@ -88,7 +92,8 @@
                 }
               },
               "queryRef": "fact_orders.On-Time Rate",
-              "nativeQueryRef": "On-Time Rate"
+              "nativeQueryRef": "On-Time Rate",
+              "displayName": "On time"
             },
             {
               "field": {
@@ -102,7 +107,8 @@
                 }
               },
               "queryRef": "fact_orders.Avg Review Score",
-              "nativeQueryRef": "Avg Review Score"
+              "nativeQueryRef": "Avg Review Score",
+              "displayName": "Avg stars"
             }
           ]
         }

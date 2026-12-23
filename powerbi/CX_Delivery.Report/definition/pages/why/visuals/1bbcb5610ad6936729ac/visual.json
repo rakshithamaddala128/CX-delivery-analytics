@@ -5,7 +5,7 @@
     "x": 856,
     "y": 100,
     "z": 6000,
-    "height": 308,
+    "height": 352,
     "width": 400,
     "tabOrder": 6000
   },
@@ -171,6 +171,13 @@
                       "Value": "'#666666'"
                     }
                   }
+                }
+              }
+            },
+            "labelDisplayUnits": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
                 }
               }
             }

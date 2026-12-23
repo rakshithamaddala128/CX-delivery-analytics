@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "dim_seller.seller_segment",
-              "nativeQueryRef": "seller_segment"
+              "nativeQueryRef": "seller_segment",
+              "displayName": "Seller segment"
             },
             {
               "field": {
@@ -41,7 +42,8 @@
                 }
               },
               "queryRef": "fact_orders.Delivered Orders",
-              "nativeQueryRef": "Delivered Orders"
+              "nativeQueryRef": "Delivered Orders",
+              "displayName": "Orders"
             },
             {
               "field": {
@@ -55,7 +57,8 @@
                 }
               },
               "queryRef": "fact_orders.Late Orders",
-              "nativeQueryRef": "Late Orders"
+              "nativeQueryRef": "Late Orders",
+              "displayName": "Late orders"
             },
             {
               "field": {
@@ -69,7 +72,8 @@
                 }
               },
               "queryRef": "fact_orders.Late Rate",
-              "nativeQueryRef": "Late Rate"
+              "nativeQueryRef": "Late Rate",
+              "displayName": "Late rate"
             },
             {
               "field": {
@@ -83,7 +87,8 @@
                 }
               },
               "queryRef": "fact_orders.Share of Late Orders",
-              "nativeQueryRef": "Share of Late Orders"
+              "nativeQueryRef": "Share of Late Orders",
+              "displayName": "Share of all late orders"
             }
           ]
         }

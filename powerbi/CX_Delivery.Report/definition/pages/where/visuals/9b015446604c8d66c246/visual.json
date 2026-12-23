@@ -32,7 +32,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Click a state on the map to filter the page. Expand a state in the table to see its sellers.",
+                    "value": "Click a state's bar to filter the page. Expand a state in the table to see its sellers.",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "12px",

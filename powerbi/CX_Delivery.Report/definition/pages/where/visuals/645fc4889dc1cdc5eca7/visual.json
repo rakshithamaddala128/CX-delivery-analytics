@@ -3,9 +3,9 @@
   "name": "645fc4889dc1cdc5eca7",
   "position": {
     "x": 648,
-    "y": 472,
+    "y": 388,
     "z": 5000,
-    "height": 148,
+    "height": 244,
     "width": 608,
     "tabOrder": 5000
   },
@@ -157,6 +157,13 @@
                       "Value": "'#666666'"
                     }
                   }
+                }
+              }
+            },
+            "labelDisplayUnits": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
                 }
               }
             }

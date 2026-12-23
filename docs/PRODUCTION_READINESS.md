@@ -24,7 +24,7 @@ guardrails don't apply. The ones that do:
 | Power BI export: star-schema check (unique keys, no orphan facts) runs on every export; unit-tested | Done (2 tests) |
 | CI (GitHub Actions, `.github/workflows/ci.yml`): ruff, pytest (21 run, 31 DB tests skip), pip-audit, gitleaks full-history scan (binary checksum-verified); actions pinned to commit SHAs; read-only token | Done |
 | GitHub repo settings: Dependabot alerts, branch protection on `main` | Pending – owner must enable in repo Settings |
-| Power BI Project (`powerbi/`): generated as code; Microsoft `powerbi-report-authoring` CLI `validate` 0 errors/0 warnings; official JSON schemas pass; every visual field checked against the model; 6 tests. Data path is a placeholder parameter (no local path in git); Desktop's data cache (`.pbi/`) and `*.pbix` git-ignored | Done – not yet opened in Power BI Desktop (not installed here) |
+| Power BI Project (`powerbi/`): generated as code; Microsoft `powerbi-report-authoring` CLI `validate` 0 errors/0 warnings; official JSON schemas pass; every visual field checked against the model; 6 tests. Data path is a placeholder parameter (no local path in git); Desktop's data cache (`.pbi/`) and `*.pbix` git-ignored | Done – opened in Power BI Desktop 2.161 (Dec 2026): loads without errors; all measures queried with DAX and match the check values; 3 pages screenshot-reviewed |
 | Dataset licence respected (CC BY-NC-SA 4.0: non-commercial, attribute, raw data not committed) | Done (data/ ignored); attribution in README |
 
 ## Not applicable / accepted for this project

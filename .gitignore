@@ -30,3 +30,6 @@ Thumbs.db
 # files (they embed the data; the Olist licence means raw data isn't redistributed here)
 powerbi/**/.pbi/
 *.pbix
+# Files Power BI Desktop recreates on every save (diagram positions, linguistic schema)
+powerbi/**/diagramLayout.json
+powerbi/**/definition/cultures/

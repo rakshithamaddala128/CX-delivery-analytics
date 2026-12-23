@@ -1,6 +1,6 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
-  "name": "12aa0f1b93e67eaff1a7",
+  "name": "0f3cdfedffd616ffb79e",
   "position": {
     "x": 24,
     "y": 100,
@@ -10,7 +10,7 @@
     "tabOrder": 3000
   },
   "visual": {
-    "visualType": "azureMap",
+    "visualType": "clusteredBarChart",
     "query": {
       "queryState": {
         "Category": {
@@ -23,16 +23,34 @@
                       "Entity": "dim_customer_state"
                     }
                   },
-                  "Property": "map_location"
+                  "Property": "customer_state"
                 }
               },
-              "queryRef": "dim_customer_state.map_location",
-              "nativeQueryRef": "map_location",
+              "queryRef": "dim_customer_state.customer_state",
+              "nativeQueryRef": "customer_state",
               "active": true
             }
           ]
         },
-        "Size": {
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_orders"
+                    }
+                  },
+                  "Property": "Late Rate"
+                }
+              },
+              "queryRef": "fact_orders.Late Rate",
+              "nativeQueryRef": "Late Rate"
+            }
+          ]
+        },
+        "Tooltips": {
           "projections": [
             {
               "field": {
@@ -47,24 +65,6 @@
               },
               "queryRef": "fact_orders.Late Orders",
               "nativeQueryRef": "Late Orders"
-            }
-          ]
-        },
-        "Tooltips": {
-          "projections": [
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "fact_orders"
-                    }
-                  },
-                  "Property": "On-Time Rate"
-                }
-              },
-              "queryRef": "fact_orders.On-Time Rate",
-              "nativeQueryRef": "On-Time Rate"
             },
             {
               "field": {
@@ -82,10 +82,45 @@
             }
           ]
         }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "fact_orders"
+                  }
+                },
+                "Property": "Late Rate"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": true
       }
     },
     "objects": {
-      "bubbleLayer": [
+      "dataPoint": [
+        {
+          "properties": {
+            "defaultColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#F47230'"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "valueAxis": [
         {
           "properties": {
             "show": {
@@ -95,10 +130,54 @@
                 }
               }
             },
-            "sizeByValue": {
+            "gridlineStyle": {
+              "expr": {
+                "Literal": {
+                  "Value": "'dotted'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "categoryAxis": [
+        {
+          "properties": {
+            "show": {
               "expr": {
                 "Literal": {
                   "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "labels": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#666666'"
+                    }
+                  }
+                }
+              }
+            },
+            "labelDisplayUnits": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
                 }
               }
             }
@@ -120,7 +199,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Late orders by customer state (bubble size)'"
+                  "Value": "'Late rate by customer state (worst first; hover for order counts)'"
                 }
               }
             },
